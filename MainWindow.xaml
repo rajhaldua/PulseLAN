@@ -1,0 +1,833 @@
+<Window
+    x:Class="Pulse.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="PulseLAN">
+
+    <Grid
+        x:Name="RootHost"
+        Background="Transparent"
+        AllowDrop="True"
+        DragOver="Widget_DragOver"
+        DragLeave="Widget_DragLeave"
+        Drop="Widget_Drop">
+
+        <!-- ================================================================ -->
+        <!-- 1. WIDGET (COLLAPSED) — Pure solid blue 18×40 edge tab, zero border -->
+        <!-- ================================================================ -->
+        <Grid
+            x:Name="CollapsedWidget"
+            Visibility="Collapsed"
+            Background="{StaticResource AppAccentBrush}"
+            PointerEntered="CollapsedWidget_PointerEntered"
+            PointerExited="CollapsedWidget_PointerExited"
+            PointerPressed="CollapsedWidget_PointerPressed"
+            ToolTipService.ToolTip="Click to open PulseLAN">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="3">
+                <FontIcon Glyph="&#xE76B;" FontSize="9" Foreground="#FFFFFF" HorizontalAlignment="Center" />
+                <Ellipse
+                    x:Name="CollapsedStatusDot"
+                    Width="4"
+                    Height="4"
+                    Fill="#86EFAC"
+                    HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ================================================================ -->
+        <!-- 2. EXPANDED WIDGET (Compact 340×500 OR Admin 680×500)             -->
+        <!-- ================================================================ -->
+        <Border
+            x:Name="ExpandedWidget"
+            Visibility="Visible"
+            Background="{StaticResource AppBgBrush}"
+            BorderThickness="0"
+            CornerRadius="32">
+
+            <Grid>
+                <!-- Premium Condensed Dot-Only Background Texture -->
+                <Canvas
+                    x:Name="TextureCanvas"
+                    IsHitTestVisible="False"
+                    Opacity="0.95" />
+                <!-- ======================================================== -->
+                <!-- HOME                                                      -->
+                <!-- ======================================================== -->
+                <Grid x:Name="HomeScreen" Visibility="Visible">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header (Clean Iconly top bar) -->
+                    <Grid Grid.Row="0" Height="52" Padding="20,4,14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="28" Height="28" CornerRadius="9" Background="{StaticResource AppAccentBrush}">
+                                <FontIcon Glyph="&#xE8AB;" FontSize="14" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="PulseLAN" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="CopyId_Click" ToolTipService.ToolTip="Copy your ID">
+                                <FontIcon x:Name="HomeCopyIcon" Glyph="&#xE8C8;" FontSize="13" Foreground="{StaticResource AppMutedBrush}" />
+                            </Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click" ToolTipService.ToolTip="Hide to Tray">
+                                <FontIcon Glyph="&#xE711;" FontSize="11" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Body (Iconly Drop Orb + ID Card + Dual Pill Actions) -->
+                    <StackPanel Grid.Row="1" Padding="18,4,18,8" Spacing="12">
+
+                        <!-- Dashed Drop Zone with Soft Elevated Blue Orb -->
+                        <Grid
+                            Background="Transparent"
+                            AllowDrop="True"
+                            DragOver="Widget_DragOver"
+                            DragLeave="Widget_DragLeave"
+                            Drop="Widget_Drop">
+                            <Rectangle
+                                x:Name="HomeDropRect"
+                                Stroke="{StaticResource AppDashedBrush}"
+                                StrokeThickness="1.5"
+                                StrokeDashArray="4 3"
+                                RadiusX="24"
+                                RadiusY="24"
+                                Fill="#FCFCFD" />
+                            <StackPanel Spacing="10" Padding="16,18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="True">
+                                <TextBlock Text="Drop your files here" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource AppTextBrush}" HorizontalAlignment="Center" />
+                                <Button
+                                    Width="76"
+                                    Height="76"
+                                    CornerRadius="22"
+                                    Background="{StaticResource OrbGradientBrush}"
+                                    BorderBrush="{StaticResource AppAccentBorderBrush}"
+                                    BorderThickness="1"
+                                    Padding="0"
+                                    HorizontalAlignment="Center"
+                                    AllowDrop="True"
+                                    DragOver="Widget_DragOver"
+                                    Drop="Widget_Drop"
+                                    Click="HomeOrbPickFiles_Click"
+                                    ToolTipService.ToolTip="Click to pick files or drag &amp; drop">
+                                    <FontIcon Glyph="&#xE898;" FontSize="26" Foreground="{StaticResource AppAccentBrush}" />
+                                </Button>
+                                <TextBlock Text="Click icon or drop files · SHA-256 verified" FontSize="11" Foreground="{StaticResource AppMutedBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="220" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Clean Pearl ID Status Card -->
+                        <Border
+                            Background="{StaticResource AppSurfaceBrush}"
+                            BorderBrush="{StaticResource AppBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="20"
+                            Padding="14,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="14" Background="{StaticResource AppAccentSoftBrush}" Margin="0,0,12,0">
+                                    <FontIcon Glyph="&#xE7F4;" FontSize="17" Foreground="{StaticResource AppAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                    <TextBlock
+                                        x:Name="HomeIdText"
+                                        Text="7F3K9M"
+                                        FontFamily="{StaticResource AppMonoFont}"
+                                        FontSize="16"
+                                        FontWeight="Bold"
+                                        CharacterSpacing="70"
+                                        Foreground="{StaticResource AppTextBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Ellipse x:Name="HomeStatusDot" Width="6" Height="6" Fill="{StaticResource AppGreenBrush}" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="HomeStatusText" Text="On LAN (0 devices)" FontSize="11.5" Foreground="{StaticResource AppMutedBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button
+                                    Grid.Column="2"
+                                    Style="{StaticResource OutlinedButtonStyle}"
+                                    MinHeight="32"
+                                    Padding="10,5"
+                                    CornerRadius="10"
+                                    Click="CopyId_Click"
+                                    ToolTipService.ToolTip="Copy your ID">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="11" Foreground="{StaticResource AppTextBrush}" />
+                                        <TextBlock x:Name="HomeCopyBtnText" Text="Copy" FontSize="11.5" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Dual Full-Pill Action Buttons (Big Hide + Primary Send) -->
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button
+                                Grid.Column="0"
+                                Style="{StaticResource OutlinedButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Height="46"
+                                Click="Collapse_Click"
+                                ToolTipService.ToolTip="Collapse widget to right edge">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource AppTextBrush}" />
+                                    <TextBlock Text="Hide" FontSize="13.5" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Height="46"
+                                Click="OpenSendFiles_Click">
+                                <TextBlock Text="Send Files" FontSize="13.5" FontWeight="SemiBold" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Bottom Iconly Nav Bar with Center Floating '+' Circle -->
+                    <Border
+                        Grid.Row="2"
+                        Background="{StaticResource AppSurfaceBrush}"
+                        BorderBrush="{StaticResource AppBorderBrush}"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,30,30"
+                        Padding="10,8,10,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Background="Transparent" BorderThickness="0" Padding="0,4" HorizontalAlignment="Stretch" Click="GoHome_Click">
+                                <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE80F;" FontSize="16" Foreground="{StaticResource AppTextBrush}" />
+                                    <TextBlock Text="Home" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource AppTextBrush}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="0,4" HorizontalAlignment="Stretch" Click="OpenLanDevices_Click">
+                                <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE7F4;" FontSize="16" Foreground="{StaticResource AppMutedBrush}" />
+                                    <TextBlock Text="Devices" FontSize="10" Foreground="{StaticResource AppMutedBrush}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button
+                                Grid.Column="2"
+                                Width="46"
+                                Height="46"
+                                CornerRadius="14"
+                                Margin="6,0"
+                                Background="{StaticResource GlassButtonBgBrush}"
+                                BorderBrush="{StaticResource AppBorderBrush}"
+                                BorderThickness="1"
+                                Padding="0"
+                                Click="OpenConnectById_Click"
+                                ToolTipService.ToolTip="Connect by ID">
+                                <FontIcon Glyph="&#xE710;" FontSize="18" Foreground="{StaticResource AppTextBrush}" />
+                            </Button>
+
+                            <Button Grid.Column="3" Background="Transparent" BorderThickness="0" Padding="0,4" HorizontalAlignment="Stretch" Click="OpenReceiveFiles_Click">
+                                <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE896;" FontSize="16" Foreground="{StaticResource AppMutedBrush}" />
+                                    <TextBlock Text="Receive" FontSize="10" Foreground="{StaticResource AppMutedBrush}" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="4" Background="Transparent" BorderThickness="0" Padding="0,4" HorizontalAlignment="Stretch" Click="OpenAdmin_Click">
+                                <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE72E;" FontSize="16" Foreground="{StaticResource AppMutedBrush}" />
+                                    <TextBlock Text="Admin" FontSize="10" Foreground="{StaticResource AppMutedBrush}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- SEND FILES                                                -->
+                <!-- ======================================================== -->
+                <Grid x:Name="SendFilesScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Height="48" Padding="10,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="GoHome_Click">
+                                <FontIcon Glyph="&#xE72B;" FontSize="14" Foreground="{StaticResource AppTextBrush}" />
+                            </Button>
+                            <TextBlock Text="Send Files" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Collapse_Click" ToolTipService.ToolTip="Collapse to right edge"><FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource AppAccentBrush}" /></Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,4,16,12">
+                        <StackPanel Spacing="12">
+                            <!-- To LAN Devices | By Unique ID -->
+                            <Border Background="{StaticResource AppTrackBrush}" CornerRadius="10" Padding="3">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="SendModeLanBtn" Grid.Column="0" Background="{StaticResource AppAccentBrush}" CornerRadius="8" BorderThickness="0" HorizontalAlignment="Stretch" Height="32" Padding="0" Click="SendModeLan_Click">
+                                        <TextBlock x:Name="SendModeLanText" Text="To LAN Devices" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                    </Button>
+                                    <Button x:Name="SendModeIdBtn" Grid.Column="1" Background="Transparent" CornerRadius="8" BorderThickness="0" HorizontalAlignment="Stretch" Height="32" Padding="0" Click="SendModeId_Click">
+                                        <TextBlock x:Name="SendModeIdText" Text="By Unique ID" FontSize="12" FontWeight="Medium" Foreground="{StaticResource AppMutedBrush}" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <!-- Multi-select LAN Devices -->
+                            <StackPanel x:Name="SendLanListPanel" Spacing="6" />
+
+                            <!-- Direct ID Input -->
+                            <StackPanel x:Name="SendByIdPanel" Visibility="Collapsed" Spacing="6">
+                                <TextBlock Text="Recipient Unique ID or IP:Port" FontSize="12" Foreground="{StaticResource AppMutedBrush}" />
+                                <TextBox x:Name="SendDirectIdInput" Style="{StaticResource CleanInputStyle}" FontFamily="{StaticResource AppMonoFont}" PlaceholderText="e.g. 3H8P2K" />
+                            </StackPanel>
+
+                            <!-- Drag & drop files box -->
+                            <Grid
+                                Background="Transparent"
+                                AllowDrop="True"
+                                DragOver="Widget_DragOver"
+                                DragLeave="Widget_DragLeave"
+                                Drop="Widget_Drop">
+                                <Rectangle
+                                    x:Name="SendDropRect"
+                                    Stroke="{StaticResource AppDashedBrush}"
+                                    StrokeThickness="1.5"
+                                    StrokeDashArray="4 3"
+                                    RadiusX="14"
+                                    RadiusY="14"
+                                    Fill="#FAFBFC" />
+                                <StackPanel Spacing="6" Padding="14,18" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE8A5;" FontSize="22" Foreground="{StaticResource AppMutedBrush}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Drag &amp; drop files here" FontSize="12.5" Foreground="{StaticResource AppTextBrush}" HorizontalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                        <TextBlock Text="or" FontSize="12" Foreground="{StaticResource AppMutedBrush}" VerticalAlignment="Center" />
+                                        <Button Background="Transparent" BorderThickness="0" Padding="2,0" Click="SelectFiles_Click">
+                                            <TextBlock Text="Select Files" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AppAccentBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel x:Name="SendQueuedFilesPanel" Visibility="Collapsed" Spacing="4" Margin="0,4,0,0" MinWidth="240" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock x:Name="SendErrorText" Visibility="Collapsed" FontSize="11.5" Foreground="{StaticResource AppRedBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Padding="16,10,16,16">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Click="SendNow_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE724;" FontSize="14" Foreground="#FFFFFF" />
+                                <TextBlock Text="Send" FontSize="13.5" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- RECEIVE FILES                                             -->
+                <!-- ======================================================== -->
+                <Grid x:Name="ReceiveFilesScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Height="48" Padding="10,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="GoHome_Click"><FontIcon Glyph="&#xE72B;" FontSize="14" Foreground="{StaticResource AppTextBrush}" /></Button>
+                            <TextBlock Text="Receive Files" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Collapse_Click" ToolTipService.ToolTip="Collapse to right edge"><FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource AppAccentBrush}" /></Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Padding="24,0" Spacing="14">
+                        <Border Width="76" Height="76" CornerRadius="999" Background="{StaticResource AppAccentSoftBrush}" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE896;" FontSize="30" Foreground="{StaticResource AppAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Spacing="3" HorizontalAlignment="Center">
+                            <TextBlock Text="Ready to Receive" FontSize="19" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Share your ID with the sender" FontSize="12.5" Foreground="{StaticResource AppMutedBrush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,12,10,12">
+                            <Grid>
+                                <TextBlock x:Name="ReceiveIdBigText" Text="7F3K9M" FontFamily="{StaticResource AppMonoFont}" FontSize="24" FontWeight="Bold" CharacterSpacing="120" Foreground="{StaticResource AppTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource GhostIconBtnStyle}" HorizontalAlignment="Right" Click="CopyId_Click"><FontIcon Glyph="&#xE8C8;" FontSize="15" /></Button>
+                            </Grid>
+                        </Border>
+                        <Border x:Name="IncomingOfferCard" Visibility="Collapsed" Background="{StaticResource AppAccentSoftBrush}" BorderBrush="{StaticResource AppAccentBorderBrush}" BorderThickness="1.5" CornerRadius="12" Padding="14">
+                            <StackPanel Spacing="10">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Incoming file request" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AppAccentBrush}" />
+                                    <TextBlock x:Name="OfferFileNameText" Text="file.zip" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="OfferFromText" Text="From DESIGN-PC" FontFamily="{StaticResource AppMonoFont}" FontSize="11" Foreground="{StaticResource AppMutedBrush}" />
+                                </StackPanel>
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="34" Content="Accept" Click="AcceptOffer_Click" />
+                                    <Button Grid.Column="1" Style="{StaticResource OutlinedButtonStyle}" HorizontalAlignment="Stretch" MinHeight="34" Content="Decline" Click="DeclineOffer_Click" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- SENDING FILES (PROGRESS)                                  -->
+                <!-- ======================================================== -->
+                <Grid x:Name="ProgressScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Height="48" Padding="10,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="GoHome_Click"><FontIcon Glyph="&#xE72B;" FontSize="14" Foreground="{StaticResource AppTextBrush}" /></Button>
+                            <TextBlock Text="Sending Files" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Collapse_Click" ToolTipService.ToolTip="Collapse to right edge"><FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource AppAccentBrush}" /></Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Padding="20,0" Spacing="16">
+                        <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border Width="40" Height="40" CornerRadius="8" Background="#FBBF24">
+                                    <TextBlock x:Name="ProgressExtBadge" Text="FILE" FontSize="10" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Spacing="2" VerticalAlignment="Center" Width="210">
+                                    <TextBlock x:Name="ProgressFileNameText" Text="file.zip" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="ProgressFileSizeText" Text="0 MB" FontSize="12" Foreground="{StaticResource AppMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Spacing="6">
+                            <ProgressBar x:Name="TransferProgressBar" Minimum="0" Maximum="100" Value="0" Height="8" CornerRadius="999" Foreground="{StaticResource AppAccentBrush}" Background="{StaticResource AppTrackBrush}" />
+                            <TextBlock x:Name="ProgressStatusText" Text="Sending... 0%" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AppTextBrush}" />
+                            <TextBlock x:Name="ProgressMetaText" Text="0 B / 0 B · 0 MB/s" FontFamily="{StaticResource AppMonoFont}" FontSize="11.5" Foreground="{StaticResource AppMutedBrush}" />
+                        </StackPanel>
+
+                        <Button Style="{StaticResource OutlinedButtonStyle}" HorizontalAlignment="Center" Padding="22,8" Click="CancelTransfer_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE711;" FontSize="11" />
+                                <TextBlock Text="Cancel" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- TRANSFER COMPLETE                                         -->
+                <!-- ======================================================== -->
+                <Grid x:Name="CompleteScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Height="48" Padding="10,0,10,0">
+                        <Button Style="{StaticResource GhostIconBtnStyle}" Click="GoHome_Click" HorizontalAlignment="Left" VerticalAlignment="Center"><FontIcon Glyph="&#xE72B;" FontSize="14" Foreground="{StaticResource AppTextBrush}" /></Button>
+                        <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Collapse_Click" ToolTipService.ToolTip="Collapse to right edge"><FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource AppAccentBrush}" /></Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Padding="22,0" Spacing="16">
+                        <Border Width="72" Height="72" CornerRadius="999" Background="{StaticResource AppAccentSoftBrush}" BorderBrush="{StaticResource AppAccentBrush}" BorderThickness="2" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE73E;" FontSize="30" Foreground="{StaticResource AppAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Transfer Complete" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" HorizontalAlignment="Center" />
+                        <Border Background="{StaticResource AppSubtleBrush}" CornerRadius="10" Padding="14,10">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE8A5;" FontSize="20" Foreground="{StaticResource AppAccentBrush}" />
+                                <StackPanel Spacing="1" Width="210">
+                                    <TextBlock x:Name="CompleteFileNameText" Text="file.zip" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AppTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="CompleteFileSizeText" Text="2.4 GB" FontSize="11.5" Foreground="{StaticResource AppMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Click="OpenSendFiles_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE724;" FontSize="13" Foreground="#FFFFFF" />
+                                <TextBlock Text="Send More" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource OutlinedButtonStyle}" HorizontalAlignment="Stretch" Click="ViewInFolder_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="13" />
+                                <TextBlock Text="View in Folder" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- CONNECT BY ID                                             -->
+                <!-- ======================================================== -->
+                <Grid x:Name="ConnectByIdScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Height="48" Padding="10,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="GoHome_Click"><FontIcon Glyph="&#xE72B;" FontSize="14" Foreground="{StaticResource AppTextBrush}" /></Button>
+                            <TextBlock Text="Connect by ID" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Collapse_Click" ToolTipService.ToolTip="Collapse to right edge"><FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource AppAccentBrush}" /></Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Padding="24,0" Spacing="16">
+                        <Border Width="64" Height="64" CornerRadius="999" Background="{StaticResource AppAccentSoftBrush}" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE71B;" FontSize="26" Foreground="{StaticResource AppAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Enter the unique ID of the other PC to connect and share files." FontSize="13" Foreground="{StaticResource AppMutedBrush}" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBox x:Name="ConnectOnlyIdInput" Style="{StaticResource CleanInputStyle}" FontFamily="{StaticResource AppMonoFont}" FontSize="16" CharacterSpacing="60" PlaceholderText="3H8P2K" KeyDown="ConnectOnlyIdInput_KeyDown" />
+                        <TextBlock x:Name="ConnectOnlyErrorText" Visibility="Collapsed" FontSize="12" Foreground="{StaticResource AppRedBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                        <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Click="ConnectOnly_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE71B;" FontSize="13" Foreground="#FFFFFF" />
+                                <TextBlock Text="Connect" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- LAN DEVICES                                               -->
+                <!-- ======================================================== -->
+                <Grid x:Name="LanDevicesScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Height="48" Padding="10,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="GoHome_Click"><FontIcon Glyph="&#xE72B;" FontSize="14" Foreground="{StaticResource AppTextBrush}" /></Button>
+                            <TextBlock Text="LAN Devices" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Collapse_Click" ToolTipService.ToolTip="Collapse to right edge"><FontIcon Glyph="&#xE76C;" FontSize="11" Foreground="{StaticResource AppAccentBrush}" /></Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Padding="18,4,14,8">
+                        <TextBlock x:Name="LanDevicesCountLabel" Text="Devices on this network (0)" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource AppMutedBrush}" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource GhostIconBtnStyle}" HorizontalAlignment="Right" Click="RescanLan_Click" ToolTipService.ToolTip="Refresh LAN">
+                            <FontIcon Glyph="&#xE72C;" FontSize="14" Foreground="{StaticResource AppTextBrush}" />
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="16,0,16,16">
+                        <StackPanel x:Name="LanDevicesListPanel" Spacing="6" />
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- BLOCKED STATE                                             -->
+                <!-- ======================================================== -->
+                <Grid x:Name="BlockedScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Height="50" Padding="16,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE8AB;" FontSize="20" Foreground="{StaticResource AppAccentBrush}" />
+                            <TextBlock Text="PulseLAN" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                        </StackPanel>
+                        <Button Style="{StaticResource GhostIconBtnStyle}" HorizontalAlignment="Right" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                    </Grid>
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Padding="28,0" Spacing="14">
+                        <Border Width="76" Height="76" CornerRadius="999" Background="{StaticResource AppRedSoftBrush}" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE72E;" FontSize="30" Foreground="{StaticResource AppRedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="File Sharing Disabled" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="BlockedReasonText" Text="File send and receive are blocked by your IT administrator on this network." FontSize="12.5" Foreground="{StaticResource AppMutedBrush}" TextAlignment="Center" TextWrapping="Wrap" />
+                        <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Content="Admin Settings" Click="OpenAdmin_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- ADMIN PASSWORD GATE (Mandatory Protection)                -->
+                <!-- ======================================================== -->
+                <Grid x:Name="AdminPasswordScreen" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Height="48" Padding="10,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="GoHome_Click"><FontIcon Glyph="&#xE72B;" FontSize="14" Foreground="{StaticResource AppTextBrush}" /></Button>
+                            <TextBlock Text="Admin Login" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Style="{StaticResource GhostIconBtnStyle}" HorizontalAlignment="Right" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Padding="24,0" Spacing="14">
+                        <Border Width="62" Height="62" CornerRadius="999" Background="{StaticResource AppAccentSoftBrush}" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE72E;" FontSize="26" Foreground="{StaticResource AppAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="AdminGateTitle" Text="Admin Password Required" FontSize="17" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="AdminGateSubtitle" Text="Enter your IT administrator password to access network policy controls." FontSize="12" Foreground="{StaticResource AppMutedBrush}" TextAlignment="Center" TextWrapping="Wrap" />
+                        <PasswordBox x:Name="AdminGatePasswordBox" PlaceholderText="Password" CornerRadius="8" Padding="12,8" KeyDown="AdminGatePasswordBox_KeyDown" />
+                        <PasswordBox x:Name="AdminGateConfirmBox" Visibility="Collapsed" PlaceholderText="Confirm password" CornerRadius="8" Padding="12,8" KeyDown="AdminGatePasswordBox_KeyDown" />
+                        <TextBlock x:Name="AdminGateErrorText" Visibility="Collapsed" FontSize="12" Foreground="{StaticResource AppRedBrush}" HorizontalAlignment="Center" />
+                        <Button x:Name="AdminGateSubmitBtn" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Content="Unlock Admin Panel" Click="AdminGateSubmit_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- ======================================================== -->
+                <!-- ADMIN SETTINGS — TWO-COLUMN IT CONTROL PANEL (680×500)    -->
+                <!-- ======================================================== -->
+                <Grid x:Name="AdminPanelScreen" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="196" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Admin Sidebar -->
+                    <Border Grid.Column="0" Background="#FAFBFC" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,0,1,0" CornerRadius="24,0,0,24" Padding="12,16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="4,0,0,18">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource AppAccentSoftBrush}">
+                                    <FontIcon Glyph="&#xEA18;" FontSize="16" Foreground="{StaticResource AppAccentBrush}" />
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="Admin Settings" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                    <TextBlock Text="IT Control Panel" FontSize="10.5" Foreground="{StaticResource AppMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Spacing="4">
+                                <Button x:Name="NavNetPolicyBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="{StaticResource AppAccentSoftBrush}" BorderThickness="0" CornerRadius="8" Padding="10,9" Click="NavNetPolicy_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <FontIcon Glyph="&#xE72E;" FontSize="13" Foreground="{StaticResource AppAccentBrush}" />
+                                        <TextBlock Text="Network Policy" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource AppAccentBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NavPermBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" CornerRadius="8" Padding="10,9" Click="NavPerm_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <FontIcon Glyph="&#xE716;" FontSize="13" Foreground="{StaticResource AppMutedBrush}" />
+                                        <TextBlock Text="Permissions" FontSize="12.5" Foreground="{StaticResource AppTextBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NavDevBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" CornerRadius="8" Padding="10,9" Click="NavDev_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <FontIcon Glyph="&#xE7F4;" FontSize="13" Foreground="{StaticResource AppMutedBrush}" />
+                                        <TextBlock Text="Device Control" FontSize="12.5" Foreground="{StaticResource AppTextBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NavIdBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" CornerRadius="8" Padding="10,9" Click="NavId_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <FontIcon Glyph="&#xE8D7;" FontSize="13" Foreground="{StaticResource AppMutedBrush}" />
+                                        <TextBlock Text="ID &amp; Access" FontSize="12.5" Foreground="{StaticResource AppTextBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NavLogsBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" CornerRadius="8" Padding="10,9" Click="NavLogs_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <FontIcon Glyph="&#xE9D2;" FontSize="13" Foreground="{StaticResource AppMutedBrush}" />
+                                        <TextBlock Text="Logs &amp; Reports" FontSize="12.5" Foreground="{StaticResource AppTextBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NavGenBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" CornerRadius="8" Padding="10,9" Click="NavGen_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <FontIcon Glyph="&#xE713;" FontSize="13" Foreground="{StaticResource AppMutedBrush}" />
+                                        <TextBlock Text="General" FontSize="12.5" Foreground="{StaticResource AppTextBrush}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <Button Grid.Row="2" Style="{StaticResource OutlinedButtonStyle}" HorizontalAlignment="Stretch" MinHeight="34" Padding="10,6" Click="LockAndExitAdmin_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE72E;" FontSize="12" />
+                                    <TextBlock Text="Lock &amp; Back" FontSize="12" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Right Admin Detail Pane -->
+                    <Grid Grid.Column="1" Background="Transparent" CornerRadius="0,24,24,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" Padding="0,8,10,0">
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="LockAndExitAdmin_Click" ToolTipService.ToolTip="Back to Widget"><FontIcon Glyph="&#xE921;" FontSize="11" /></Button>
+                            <Button Style="{StaticResource GhostIconBtnStyle}" Click="Close_Click"><FontIcon Glyph="&#xE711;" FontSize="11" /></Button>
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,2,24,20">
+                            <Grid>
+                                <!-- SUBPAGE: NETWORK POLICY -->
+                                <StackPanel x:Name="AdminNetPolicyPage" Visibility="Visible" Spacing="14">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="Network Policy" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                        <TextBlock Text="Control file sharing access on this network." FontSize="12.5" Foreground="{StaticResource AppMutedBrush}" />
+                                    </StackPanel>
+
+                                    <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                                        <Grid>
+                                            <StackPanel Spacing="2" Margin="0,0,12,0">
+                                                <TextBlock Text="Lock File Sharing on This Network" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource AppTextBrush}" />
+                                                <TextBlock Text="Block file send/receive for all users on this LAN." FontSize="11.5" Foreground="{StaticResource AppMutedBrush}" />
+                                            </StackPanel>
+                                            <ToggleSwitch x:Name="AdminGlobalLockToggle" HorizontalAlignment="Right" OnContent="" OffContent="" MinWidth="0" Toggled="AdminGlobalLock_Toggled" />
+                                        </Grid>
+                                    </Border>
+
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="Allowed / Blocked Networks" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                        <StackPanel x:Name="AdminRulesListPanel" Spacing="6" />
+
+                                        <!-- Inline Add Rule Form -->
+                                        <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                            <StackPanel Spacing="8">
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox x:Name="RuleLabelInput" Grid.Column="0" Style="{StaticResource CleanInputStyle}" MinHeight="34" PlaceholderText="Name (e.g. Guest-LAN)" />
+                                                    <TextBox x:Name="RuleCidrInput" Grid.Column="1" Style="{StaticResource CleanInputStyle}" MinHeight="34" FontFamily="{StaticResource AppMonoFont}" PlaceholderText="192.168.20.0/24" />
+                                                    <ComboBox x:Name="RuleActionCombo" Grid.Column="2" SelectedIndex="1" MinWidth="84" Height="34" CornerRadius="8">
+                                                        <ComboBoxItem Content="Allow" />
+                                                        <ComboBoxItem Content="Block" />
+                                                    </ComboBox>
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button Style="{StaticResource OutlinedButtonStyle}" MinHeight="32" Padding="12,4" Content="+ Add Network Rule" Click="AddNetworkRule_Click" />
+                                                    <Button Background="Transparent" BorderThickness="0" Click="FillCurrentSubnet_Click">
+                                                        <TextBlock Text="Use current subnet" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource AppAccentBrush}" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- SUBPAGE: PERMISSIONS -->
+                                <StackPanel x:Name="AdminPermPage" Visibility="Collapsed" Spacing="12">
+                                    <TextBlock Text="Permissions" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                    <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                                        <StackPanel Spacing="8">
+                                            <CheckBox x:Name="PermSendCheck" Content="Allow outbound file sending" Click="PermCheck_Click" />
+                                            <CheckBox x:Name="PermRecvCheck" Content="Allow inbound file receiving" Click="PermCheck_Click" />
+                                            <CheckBox x:Name="PermDiscCheck" Content="Broadcast presence on LAN discovery" Click="PermCheck_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBox x:Name="PermMaxSizeInput" Header="Max file size (MB, 0 = unlimited)" Style="{StaticResource CleanInputStyle}" />
+                                    <TextBox x:Name="PermBlockedExtInput" Header="Blocked extensions (comma-separated)" Style="{StaticResource CleanInputStyle}" FontFamily="{StaticResource AppMonoFont}" />
+                                    <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Content="Save Permissions" Click="SavePermissions_Click" />
+                                </StackPanel>
+
+                                <!-- SUBPAGE: DEVICE CONTROL -->
+                                <StackPanel x:Name="AdminDevPage" Visibility="Collapsed" Spacing="12">
+                                    <TextBlock Text="Device Control" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                    <TextBlock Text="Allow or block specific PCs by their unique ID." FontSize="12" Foreground="{StaticResource AppMutedBrush}" />
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="DeviceIdRuleInput" Grid.Column="0" Style="{StaticResource CleanInputStyle}" FontFamily="{StaticResource AppMonoFont}" PlaceholderText="e.g. 3H8P2K" />
+                                        <Button Grid.Column="1" Style="{StaticResource OutlinedButtonStyle}" Content="Allow ID" Click="AddAllowedDevice_Click" />
+                                        <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Content="Block ID" Click="AddBlockedDevice_Click" />
+                                    </Grid>
+                                    <StackPanel x:Name="DeviceControlListPanel" Spacing="6" />
+                                </StackPanel>
+
+                                <!-- SUBPAGE: ID & ACCESS -->
+                                <StackPanel x:Name="AdminIdPage" Visibility="Collapsed" Spacing="12">
+                                    <TextBlock Text="ID &amp; Access" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                    <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock x:Name="AdminCurrentIdText" Text="Current ID: 7F3K9M" FontFamily="{StaticResource AppMonoFont}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                            <Button Style="{StaticResource OutlinedButtonStyle}" HorizontalAlignment="Left" Content="Regenerate Device ID" Click="RegenerateId_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Change Admin Password" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AppTextBrush}" />
+                                            <PasswordBox x:Name="ChangePassInput" PlaceholderText="New password (min 4 chars)" CornerRadius="8" />
+                                            <PasswordBox x:Name="ChangePassConfirmInput" PlaceholderText="Confirm new password" CornerRadius="8" />
+                                            <TextBlock x:Name="ChangePassStatusText" Visibility="Collapsed" FontSize="11.5" />
+                                            <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Content="Update Password" Click="ChangePassword_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- SUBPAGE: LOGS & REPORTS -->
+                                <StackPanel x:Name="AdminLogsPage" Visibility="Collapsed" Spacing="10">
+                                    <TextBlock Text="Logs &amp; Reports" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                    <StackPanel x:Name="AdminAuditLogPanel" Spacing="4" />
+                                </StackPanel>
+
+                                <!-- SUBPAGE: GENERAL -->
+                                <StackPanel x:Name="AdminGenPage" Visibility="Collapsed" Spacing="12">
+                                    <TextBlock Text="General" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                                    <Border Background="{StaticResource AppSubtleBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+                                        <StackPanel Spacing="10">
+                                            <ToggleSwitch x:Name="GenAutoAcceptToggle" Header="Auto-accept incoming files" Toggled="GenAutoAccept_Toggled" />
+                                            <ToggleSwitch x:Name="GenAlwaysOnTopToggle" Header="Keep widget always on top" Toggled="GenAlwaysOnTop_Toggled" />
+                                            <Button Style="{StaticResource OutlinedButtonStyle}" HorizontalAlignment="Left" Content="Open Received Files Folder" Click="ViewInFolder_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

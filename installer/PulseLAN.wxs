@@ -1,0 +1,83 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="PulseLAN"
+    Manufacturer="PulseLAN"
+    Version="1.0.11.0"
+    UpgradeCode="8E4A6C1B-5D3F-4A2E-9F71-B2C4D6E8A102"
+    Scope="perMachine">
+
+    <SummaryInformation Description="PulseLAN — Desktop LAN File Sharing Widget" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PulseLAN is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+
+    <Icon Id="PulseLANIcon.ico" SourceFile="d:\ANTI_GRAVITY\HTML GAMES\pulse2\Assets\PulseLAN.ico" />
+    <Property Id="ARPPRODUCTICON" Value="PulseLANIcon.ico" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="PulseLAN" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="PulseLAN" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="MainFeature" Title="PulseLAN" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="StartupEntry" />
+    </Feature>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="!(bindpath.PublishDir)\**" />
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="A1F7D2E4-3B89-4C1D-8E5F-09234A5B6C7D">
+      <Shortcut
+        Id="PulseLANStartShortcut"
+        Name="PulseLAN"
+        Description="PulseLAN desktop LAN file sharing widget"
+        Target="[INSTALLFOLDER]PulseLAN.exe"
+        Icon="PulseLANIcon.ico"
+        WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="CleanStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\PulseLAN" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="B2E8C3F5-4A90-4D2E-9F60-18345B6C7D8E">
+      <Shortcut
+        Id="PulseLANDesktopShortcut"
+        Name="PulseLAN"
+        Description="PulseLAN desktop LAN file sharing widget"
+        Target="[INSTALLFOLDER]PulseLAN.exe"
+        Icon="PulseLANIcon.ico"
+        WorkingDirectory="INSTALLFOLDER" />
+      <RegistryValue Root="HKCU" Key="Software\PulseLAN" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="StartupEntry" Directory="INSTALLFOLDER" Guid="C3D9B4A6-5B01-4E3F-A071-29456C7D8E9F">
+      <RegistryValue
+        Root="HKLM"
+        Key="Software\Microsoft\Windows\CurrentVersion\Run"
+        Name="PulseLAN"
+        Type="string"
+        Value="&quot;[INSTALLFOLDER]PulseLAN.exe&quot;"
+        KeyPath="yes" />
+    </Component>
+
+    <!-- Automatically launch PulseLAN on desktop right after installation completes -->
+    <CustomAction
+      Id="LaunchPulseLAN"
+      Directory="INSTALLFOLDER"
+      ExeCommand="&quot;[INSTALLFOLDER]PulseLAN.exe&quot;"
+      Execute="immediate"
+      Impersonate="yes"
+      Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="LaunchPulseLAN" After="InstallFinalize" Condition="NOT REMOVE=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

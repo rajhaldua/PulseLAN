@@ -1,0 +1,20 @@
+# Build artifacts
+bin/
+obj/
+dist/
+*.msi
+*.wixpdb
+
+# IDE & editor files
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+
+# Logs & local runtime state
+*.log
+crash.log
+identity.json
+policy.json
+audit.json
